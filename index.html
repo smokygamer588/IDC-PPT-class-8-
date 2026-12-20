@@ -284,7 +284,8 @@
       transition: opacity 180ms ease;
     }
 
-    .stage.is-intro .stage-controls { visibility: hidden; opacity: 0; pointer-events: none; }
+    .stage.is-intro .stage-controls,
+    .stage.is-outro .stage-controls { visibility: hidden; opacity: 0; pointer-events: none; }
     .control-button {
       display: inline-flex;
       min-height: 42px;
@@ -456,6 +457,19 @@
         </div>
       </div>
     </section>
+
+    <section class="intro" id="outro" aria-label="Closing video" hidden>
+      <video class="intro-video" id="outro-video" muted playsinline preload="auto">
+        <source src="solar-energy-assets/outro.mp4" type="video/mp4">
+      </video>
+      <div class="intro-shade">
+        <div class="intro-actions">
+          <span class="intro-prompt" id="outro-prompt" aria-live="polite">Closing video</span>
+          <button class="intro-button" id="outro-replay" type="button" hidden>Replay closing video</button>
+          <button class="intro-button" id="outro-overview" type="button">Skip closing</button>
+        </div>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -530,8 +544,14 @@
       const introPrompt = document.getElementById("intro-prompt");
       const introPlay = document.getElementById("intro-play");
       const introSkip = document.getElementById("intro-skip");
+      const outro = document.getElementById("outro");
+      const outroVideo = document.getElementById("outro-video");
+      const outroPrompt = document.getElementById("outro-prompt");
+      const outroReplay = document.getElementById("outro-replay");
+      const outroOverview = document.getElementById("outro-overview");
       const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
       introVideo.controls = false;
+      outroVideo.controls = false;
 
       let activeSlideId = null;
       let cameraFocus = { type: "overview" };
@@ -882,6 +902,44 @@
         window.setTimeout(() => { intro.hidden = true; }, 800);
       }
 
+      function startOutroVideo() {
+        outroVideo.currentTime = 0;
+        outroReplay.hidden = true;
+        outroPrompt.textContent = "Closing video · thank you for watching";
+        outroVideo.play().catch(() => {
+          outroReplay.hidden = false;
+          outroReplay.textContent = "Play closing video";
+          outroPrompt.textContent = "The closing video could not start. Click Play to retry or return to overview.";
+        });
+      }
+
+      function showOutro() {
+        clearNotice();
+        pauseActiveVideo();
+        stage.classList.remove("is-intro", "is-analysis");
+        stage.classList.add("is-outro");
+        controls.hidden = true;
+        outro.hidden = false;
+        outro.removeAttribute("aria-hidden");
+        outroReplay.hidden = true;
+        outroOverview.textContent = "Skip closing";
+        startOutroVideo();
+      }
+
+      function finishOutro() {
+        outroVideo.pause();
+        outroVideo.currentTime = 0;
+        outro.hidden = true;
+        stage.classList.remove("is-outro");
+        pauseActiveVideo();
+        activeSlideId = null;
+        cameraFocus = { type: "overview" };
+        controls.hidden = false;
+        applyResponsiveLayout();
+        updateControls();
+        overviewButton.focus({ preventScroll: true });
+      }
+
       function zoomToOverview() {
         clearNotice();
         pauseActiveVideo();
@@ -941,6 +999,11 @@
           video.addEventListener("playing", () => {
             if (activeVideo === video) clearNotice();
           });
+          if (slide === slides[slides.length - 1]) {
+            video.addEventListener("ended", () => {
+              if (activeVideo === video) showOutro();
+            });
+          }
           video.dataset.errorHandler = "true";
         }
         if (!video.src) {
@@ -993,6 +1056,8 @@
       replayButton.addEventListener("click", replayAnimation);
       overviewButton.addEventListener("click", zoomToOverview);
       introSkip.addEventListener("click", revealMap);
+      outroReplay.addEventListener("click", startOutroVideo);
+      outroOverview.addEventListener("click", finishOutro);
 
       introPlay.addEventListener("click", () => {
         if (!document.fullscreenElement) {
@@ -1009,6 +1074,18 @@
         introPrompt.textContent = document.fullscreenElement
           ? "The opening video could not be loaded. Click Start to retry or Skip to continue."
           : "The opening video could not be loaded. Click once to enter fullscreen, then Skip to continue.";
+      });
+
+      outroVideo.addEventListener("ended", () => {
+        outroPrompt.textContent = "Thanks for watching!";
+        outroReplay.hidden = false;
+        outroReplay.textContent = "Replay closing video";
+        outroOverview.textContent = "Return to overview";
+      });
+      outroVideo.addEventListener("error", () => {
+        outroReplay.hidden = false;
+        outroReplay.textContent = "Retry closing video";
+        outroPrompt.textContent = "The closing video could not be loaded. Retry it or return to overview.";
       });
 
       fullscreenButton.addEventListener("click", () => {
