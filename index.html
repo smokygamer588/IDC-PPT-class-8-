@@ -41,6 +41,31 @@
       background: #263d43;
     }
 
+    .stage.is-analysis .viewport::before {
+      position: absolute;
+      z-index: 0;
+      inset: -18px;
+      content: "";
+      background: url("solar-energy-assets/map-background-extended.png") center / cover no-repeat;
+      filter: blur(14px) brightness(.58);
+      transform: scale(1.04);
+      pointer-events: none;
+    }
+
+    .stage.is-analysis .world {
+      z-index: 1;
+      background: transparent;
+    }
+
+    .stage.is-analysis .map-backdrop,
+    .stage.is-analysis .map-grid,
+    .stage.is-analysis .connectors,
+    .stage.is-analysis .map-title,
+    .stage.is-analysis #topic-nodes,
+    .stage.is-analysis .slide-card:not([data-slide="10"]) {
+      visibility: hidden;
+    }
+
     .world {
       position: absolute;
       top: 0;
@@ -552,6 +577,7 @@
       }
 
       function applyCamera(focus) {
+        stage.classList.toggle("is-analysis", focus.type === "slide" && focus.id === 10);
         const bounds = stage.getBoundingClientRect();
         if (!bounds.width || !bounds.height) return;
 
