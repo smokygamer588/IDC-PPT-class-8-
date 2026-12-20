@@ -870,8 +870,8 @@
         const slide = slides[index];
         status.textContent = `${String(index + 1).padStart(2, "0")} / 12 · ${slide.section}`;
         previousButton.disabled = false;
-        nextButton.disabled = index === slides.length - 1;
-        nextButton.textContent = index === slides.length - 1 ? "End" : "Next →";
+        nextButton.disabled = false;
+        nextButton.textContent = "Next →";
       }
 
       function pauseActiveVideo() {
@@ -999,11 +999,6 @@
           video.addEventListener("playing", () => {
             if (activeVideo === video) clearNotice();
           });
-          if (slide === slides[slides.length - 1]) {
-            video.addEventListener("ended", () => {
-              if (activeVideo === video) showOutro();
-            });
-          }
           video.dataset.errorHandler = "true";
         }
         if (!video.src) {
@@ -1023,6 +1018,7 @@
         const index = slides.findIndex((slide) => slide.id === activeSlideId);
         if (index < 0) openSlide(slides[0].id);
         else if (index < slides.length - 1) openSlide(slides[index + 1].id);
+        else showOutro();
       }
 
       function movePrevious() {
