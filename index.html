@@ -611,17 +611,6 @@
           const card = slideCards.querySelector(`[data-slide="${focus.id}"]`);
           if (!card) return;
           const rect = getWorldRect(card);
-          const slide = slides.find((item) => item.id === focus.id);
-          if (slide && slide.imagePath) {
-            world.style.overflow = "visible";
-            const controlHeight = controls.hidden ? 0 : controls.getBoundingClientRect().height;
-            const cameraHeight = Math.max(1, bounds.height - controlHeight);
-            const scale = Math.min(bounds.width * .9 / rect.width, cameraHeight * .9 / rect.height);
-            const centerX = rect.left + rect.width / 2;
-            const centerY = rect.top + rect.height / 2;
-            world.style.transform = `translate3d(${bounds.width / 2 - centerX * scale}px, ${cameraHeight / 2 - centerY * scale}px, 0) scale(${scale})`;
-            return;
-          }
           world.style.overflow = "hidden";
           const scale = Math.min(bounds.width * .9 / rect.width, bounds.height * .9 / rect.height);
           world.style.transform = cameraTransform(rect.left + rect.width / 2, rect.top + rect.height / 2, scale);
@@ -815,8 +804,7 @@
           const card = slideCards.querySelector(`[data-slide="${slide.id}"]`);
           card.style.left = `${position.left * scaleX}px`;
           card.style.top = `${position.top * scaleY}px`;
-          const isFocusedStaticSlide = slide.imagePath && activeSlideId === slide.id;
-          card.style.width = isFocusedStaticSlide ? "960px" : `${Math.min(420, position.width * cardScale)}px`;
+          card.style.width = `${Math.min(420, position.width * cardScale)}px`;
         }
         for (const section of sections) {
           const position = fixedLayout.topics[section.title];
