@@ -535,6 +535,7 @@
         if (!bounds.width || !bounds.height) return;
 
         if (focus.type === "overview") {
+          world.style.overflow = "hidden";
           world.style.transform = cameraTransform(bounds.width / 2, bounds.height / 2, 1);
           return;
         }
@@ -543,6 +544,18 @@
           const card = slideCards.querySelector(`[data-slide="${focus.id}"]`);
           if (!card) return;
           const rect = getWorldRect(card);
+          const slide = slides.find((item) => item.id === focus.id);
+          if (slide && slide.documentPath) {
+            world.style.overflow = "visible";
+            const controlHeight = controls.hidden ? 0 : controls.getBoundingClientRect().height;
+            const cameraHeight = Math.max(1, bounds.height - controlHeight);
+            const scale = Math.min(bounds.width * .9 / rect.width, cameraHeight * .9 / rect.height);
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            world.style.transform = `translate3d(${bounds.width / 2 - centerX * scale}px, ${cameraHeight / 2 - centerY * scale}px, 0) scale(${scale})`;
+            return;
+          }
+          world.style.overflow = "hidden";
           const scale = Math.min(bounds.width * .9 / rect.width, bounds.height * .9 / rect.height);
           world.style.transform = cameraTransform(rect.left + rect.width / 2, rect.top + rect.height / 2, scale);
           return;
@@ -550,6 +563,7 @@
 
         const section = sections.find((item) => item.title === focus.title);
         if (!section) return;
+        world.style.overflow = "hidden";
         const items = [
           topicNodes.querySelector(`[data-section="${section.title}"]`),
           ...section.slideIds.map((id) => slideCards.querySelector(`[data-slide="${id}"]`))
