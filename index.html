@@ -734,7 +734,8 @@
           const card = slideCards.querySelector(`[data-slide="${slide.id}"]`);
           card.style.left = `${position.left * scaleX}px`;
           card.style.top = `${position.top * scaleY}px`;
-          card.style.width = `${Math.min(420, position.width * cardScale)}px`;
+          const isFocusedDocument = slide.documentPath && activeSlideId === slide.id;
+          card.style.width = isFocusedDocument ? "960px" : `${Math.min(420, position.width * cardScale)}px`;
         }
         for (const section of sections) {
           const position = fixedLayout.topics[section.title];
@@ -825,7 +826,7 @@
         pauseActiveVideo();
         activeSlideId = null;
         cameraFocus = { type: "overview" };
-        applyCamera(cameraFocus);
+        applyResponsiveLayout();
         updateControls();
       }
 
@@ -835,7 +836,7 @@
         activeSlideId = null;
         replayButton.hidden = false;
         cameraFocus = { type: "section", title: section.title };
-        applyCamera(cameraFocus);
+        applyResponsiveLayout();
         status.textContent = `${section.title} · ${section.slideIds.length} ${section.slideIds.length === 1 ? "slide" : "slides"}`;
         previousButton.disabled = true;
         nextButton.disabled = false;
@@ -861,11 +862,10 @@
         pauseActiveVideo();
         activeSlideId = id;
         cameraFocus = { type: "slide", id };
-        applyCamera(cameraFocus);
-        updateControls();
-
         card.classList.add("is-selected");
         card.setAttribute("aria-pressed", "true");
+        applyResponsiveLayout();
+        updateControls();
         if (slide.documentPath) return;
 
         const video = card.querySelector("video");
