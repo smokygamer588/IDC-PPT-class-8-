@@ -244,7 +244,7 @@
     }
     .analysis-title {
       margin: 0;
-      font-size: 40px;
+      font-size: calc(40px * var(--analysis-scale, 1));
       font-weight: 400;
       line-height: 1.1;
     }
@@ -254,15 +254,15 @@
       margin: 0;
     }
     .analysis-summary {
-      top: 82px;
-      width: 455px;
-      font-size: 18px;
+      top: calc(82px * var(--analysis-scale, 1));
+      width: calc(455px * var(--analysis-scale, 1));
+      font-size: calc(18px * var(--analysis-scale, 1));
       line-height: 1.25;
     }
     .analysis-detail {
-      top: 153px;
-      width: 410px;
-      font-size: 16px;
+      top: calc(153px * var(--analysis-scale, 1));
+      width: calc(410px * var(--analysis-scale, 1));
+      font-size: calc(16px * var(--analysis-scale, 1));
       line-height: 1.25;
     }
 
@@ -802,9 +802,11 @@
         for (const slide of slides) {
           const position = fixedLayout.slides[slide.id];
           const card = slideCards.querySelector(`[data-slide="${slide.id}"]`);
+          const cardWidth = Math.min(420, position.width * cardScale);
           card.style.left = `${position.left * scaleX}px`;
           card.style.top = `${position.top * scaleY}px`;
-          card.style.width = `${Math.min(420, position.width * cardScale)}px`;
+          card.style.width = `${cardWidth}px`;
+          if (slide.imagePath) card.style.setProperty("--analysis-scale", String(cardWidth / 960));
         }
         for (const section of sections) {
           const position = fixedLayout.topics[section.title];
